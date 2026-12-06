@@ -1,17 +1,18 @@
-"""O conteúdo de cada uma das 13 etapas."""
+"""O conteúdo das 13 etapas e a descrição da aula (AULA), sobre o design system ml_didatico."""
 
 from __future__ import annotations
 
 import reflex as rx
 
-from . import graficos as g
-from .componentes import (
+from ml_didatico import (
     MONO,
-    Q,
-    VIOLETA,
+    PRIMARIA,
+    QUADRO,
+    Aula,
+    Etapa,
     card,
     chip,
-    etapa,
+    duas_colunas,
     formula,
     grafico,
     legenda_cor,
@@ -22,7 +23,19 @@ from .componentes import (
     slider_param,
     tabela,
 )
+
+from . import graficos as g
+from .historia import LINHA_DO_TEMPO
 from .state import GRAU_MAX, MELHOR_GRAU, N_ITER, State
+
+
+VIOLETA = PRIMARIA
+# Atalhos para as cores do quadro-negro (tokens.QUADRO) com os nomes deste exemplo
+Q = {
+    "y": QUADRO["texto"], "yhat": QUADRO["previsao"], "x": QUADRO["entrada"], "err": QUADRO["erro"],
+    "sum": QUADRO["soma"], "med": QUADRO["destaque"], "op": QUADRO["operador"],
+    "b0": QUADRO["p0"], "b1": QUADRO["p1"], "b2": QUADRO["p2"], "b3": QUADRO["p3"],
+}
 
 
 # --------------------------------------------------------------------------- #
@@ -45,10 +58,7 @@ def _seta() -> rx.Component:
 
 
 def e0_problema() -> rx.Component:
-    return etapa(
-        0,
-        "O que é regressão?",
-        "Prever um número a partir de outros números, aprendendo com exemplos que já têm a resposta certa.",
+    return duas_colunas(
         esquerda=[
             card(
                 md(
@@ -115,10 +125,7 @@ def e0_problema() -> rx.Component:
 
 
 def e1_dados() -> rx.Component:
-    return etapa(
-        1,
-        "Os dados de entrada",
-        "Todo modelo começa com uma tabela de exemplos. Escolha o cenário que vamos estudar.",
+    return duas_colunas(
         esquerda=[
             card(
                 rx.text("Escolha o conjunto de dados", weight="bold", size="3", margin_bottom="8px"),
@@ -173,10 +180,7 @@ def e1_dados() -> rx.Component:
 
 
 def e2_split() -> rx.Component:
-    return etapa(
-        2,
-        "Separando treino e teste",
-        "Guardamos uma parte dos dados para depois. É assim que se descobre se o modelo aprendeu ou só decorou.",
+    return duas_colunas(
         esquerda=[
             card(
                 md(
@@ -236,18 +240,17 @@ def e2_split() -> rx.Component:
 
 def _sliders_manuais() -> rx.Component:
     return rx.vstack(
-        slider_param("intercepto", "β₀", "cyan", g.B0, State.b0_txt, State.b0, State.faixa_b0, State.set_b0),
-        slider_param("inclinação", "β₁", "pink", g.B1, State.b1_txt, State.b1, State.faixa_b1, State.set_b1),
+        slider_param("β₀", "intercepto", State.b0, State.b0_txt, State.set_b0,
+                     State.faixa_b0[0], State.faixa_b0[1], State.faixa_b0[2], indice_cor=0),
+        slider_param("β₁", "inclinação", State.b1, State.b1_txt, State.set_b1,
+                     State.faixa_b1[0], State.faixa_b1[1], State.faixa_b1[2], indice_cor=1),
         spacing="3",
         width="100%",
     )
 
 
 def e3_modelo() -> rx.Component:
-    return etapa(
-        3,
-        "O modelo: uma reta",
-        "A regressão linear supõe que y cresce (ou diminui) em linha reta com x. Só há dois números a descobrir.",
+    return duas_colunas(
         esquerda=[
             formula(
                 ("ŷ", Q["yhat"]), " = ", ("β₀", Q["b0"]), " + ", ("β₁", Q["b1"]), " · ", ("x", Q["x"]),
@@ -284,10 +287,7 @@ def e3_modelo() -> rx.Component:
 
 
 def e4_erro() -> rx.Component:
-    return etapa(
-        4,
-        "Medindo o erro",
-        "Para dizer que uma reta é melhor que outra, precisamos de um número que meça o quanto ela erra.",
+    return duas_colunas(
         esquerda=[
             formula(
                 ("resíduo", Q["err"]), " = ", ("y", Q["y"]), " − ", ("ŷ", Q["yhat"]), "\n",
@@ -339,10 +339,7 @@ def e4_erro() -> rx.Component:
 
 
 def e5_minimos_quadrados() -> rx.Component:
-    return etapa(
-        5,
-        "Mínimos quadrados: a solução exata",
-        "Em vez de tentar no escuro, derivamos o MSE, igualamos a zero e chegamos a uma fórmula fechada (Legendre, 1805).",
+    return duas_colunas(
         esquerda=[
             card(
                 rx.vstack(
@@ -400,10 +397,7 @@ def e5_minimos_quadrados() -> rx.Component:
 
 
 def e6_gradiente() -> rx.Component:
-    return etapa(
-        6,
-        "Gradiente descendente: aprendendo passo a passo",
-        "O mesmo resultado, por outro caminho: começar com um chute e corrigir aos poucos na direção que reduz o erro.",
+    return duas_colunas(
         esquerda=[
             formula(
                 ("β", Q["b1"]), " ← ", ("β", Q["b1"]), " − ", ("α", Q["sum"]), " · ", ("∂J/∂β", Q["err"]),
@@ -482,10 +476,7 @@ def e6_gradiente() -> rx.Component:
 
 
 def e7_resultado() -> rx.Component:
-    return etapa(
-        7,
-        "Resultado e avaliação",
-        "Hora da prova: abrimos o cadeado dos dados de teste e comparamos com o que o modelo previu.",
+    return duas_colunas(
         esquerda=[
             formula((State.resultado["eq"], Q["yhat"]), tamanho="6", legenda="o modelo treinado"),
             card(
@@ -548,10 +539,7 @@ def _banner_cenario() -> rx.Component:
 
 
 def e8_reta_nao_basta() -> rx.Component:
-    return etapa(
-        8,
-        "Quando a reta não basta",
-        "Alguns fenômenos são curvos. Forçar uma reta neles gera um erro que nenhum ajuste de β corrige.",
+    return duas_colunas(
         esquerda=[
             _banner_cenario(),
             card(
@@ -585,10 +573,7 @@ def e8_reta_nao_basta() -> rx.Component:
 
 
 def e9_features() -> rx.Component:
-    return etapa(
-        9,
-        "O truque: features polinomiais",
-        "Em vez de inventar um algoritmo novo, inventamos colunas novas: x², x³… e usamos a mesma regressão linear.",
+    return duas_colunas(
         esquerda=[
             _banner_cenario(),
             formula(
@@ -644,10 +629,7 @@ def e9_features() -> rx.Component:
 
 
 def e10_grau() -> rx.Component:
-    return etapa(
-        10,
-        "Escolhendo o grau: underfitting × overfitting",
-        "Grau maior sempre erra menos no treino. Mas o objetivo é acertar dados novos.",
+    return duas_colunas(
         esquerda=[
             card(
                 rx.hstack(
@@ -736,10 +718,7 @@ def _cartao_previsao(titulo, icone, cor, rotulo_x, valor_x, faixa, evento, resul
 
 
 def e11_previsao() -> rx.Component:
-    return etapa(
-        11,
-        "Faça uma previsão",
-        "Para isso o modelo existe: dar uma resposta para um x que ele nunca viu.",
+    return duas_colunas(
         esquerda=[
             _cartao_previsao(
                 "Imóveis · regressão linear", "house", g.MODELO, "Área do imóvel (m²)", State.prev_lin["x"],
@@ -808,10 +787,7 @@ def _resumo_card(icone: str, cor: str, titulo: str, texto: str) -> rx.Component:
 
 
 def e12_resumo() -> rx.Component:
-    return etapa(
-        12,
-        "Resumo",
-        "O que levar desta aula, as armadilhas mais comuns e o código equivalente em scikit-learn.",
+    return duas_colunas(
         esquerda=[
             _resumo_card("target", g.MODELO, "O modelo",
                          "ŷ = β₀ + β₁x (reta) ou ŷ = β₀ + β₁x + β₂x² + … (polinômio). Treinar é encontrar os β."),
@@ -852,18 +828,89 @@ def e12_resumo() -> rx.Component:
     )
 
 
-TODAS = [
-    e0_problema,
-    e1_dados,
-    e2_split,
-    e3_modelo,
-    e4_erro,
-    e5_minimos_quadrados,
-    e6_gradiente,
-    e7_resultado,
-    e8_reta_nao_basta,
-    e9_features,
-    e10_grau,
-    e11_previsao,
-    e12_resumo,
-]
+AULA = Aula(
+    titulo="Regressão Linear e Polinomial",
+    trilha="MACHINE LEARNING · SUPERVISIONADO · REGRESSÃO",
+    historia=LINHA_DO_TEMPO,
+    historia_subtitulo="Mais de 200 anos entre a órbita dos cometas e os modelos de IA atuais.",
+    etapas=[
+        Etapa(
+            "O problema", "rocket",
+            "O que é regressão?",
+            "Prever um número a partir de outros números, aprendendo com exemplos que já têm a resposta certa.",
+            e0_problema,
+        ),
+        Etapa(
+            "Dados de entrada", "database",
+            "Os dados de entrada",
+            "Todo modelo começa com uma tabela de exemplos. Escolha o cenário que vamos estudar.",
+            e1_dados,
+        ),
+        Etapa(
+            "Treino × teste", "split",
+            "Separando treino e teste",
+            "Guardamos uma parte dos dados para depois. É assim que se descobre se o modelo aprendeu ou só decorou.",
+            e2_split,
+        ),
+        Etapa(
+            "O modelo", "trending-up",
+            "O modelo: uma reta",
+            "A regressão linear supõe que y cresce (ou diminui) em linha reta com x. Só há dois números a descobrir.",
+            e3_modelo,
+        ),
+        Etapa(
+            "Medindo o erro", "ruler",
+            "Medindo o erro",
+            "Para dizer que uma reta é melhor que outra, precisamos de um número que meça o quanto ela erra.",
+            e4_erro,
+        ),
+        Etapa(
+            "Mínimos quadrados", "calculator",
+            "Mínimos quadrados: a solução exata",
+            "Em vez de tentar no escuro, derivamos o MSE, igualamos a zero e chegamos a uma fórmula fechada (Legendre, 1805).",
+            e5_minimos_quadrados,
+        ),
+        Etapa(
+            "Gradiente descendente", "mountain",
+            "Gradiente descendente: aprendendo passo a passo",
+            "O mesmo resultado, por outro caminho: começar com um chute e corrigir aos poucos na direção que reduz o erro.",
+            e6_gradiente,
+        ),
+        Etapa(
+            "Resultado", "trophy",
+            "Resultado e avaliação",
+            "Hora da prova: abrimos o cadeado dos dados de teste e comparamos com o que o modelo previu.",
+            e7_resultado,
+        ),
+        Etapa(
+            "Quando a reta não basta", "circle-alert",
+            "Quando a reta não basta",
+            "Alguns fenômenos são curvos. Forçar uma reta neles gera um erro que nenhum ajuste de β corrige.",
+            e8_reta_nao_basta,
+        ),
+        Etapa(
+            "Features polinomiais", "sigma",
+            "O truque: features polinomiais",
+            "Em vez de inventar um algoritmo novo, inventamos colunas novas: x², x³… e usamos a mesma regressão linear.",
+            e9_features,
+        ),
+        Etapa(
+            "Escolhendo o grau", "sliders-horizontal",
+            "Escolhendo o grau: underfitting × overfitting",
+            "Grau maior sempre erra menos no treino. Mas o objetivo é acertar dados novos.",
+            e10_grau,
+        ),
+        Etapa(
+            "Faça uma previsão", "wand-sparkles",
+            "Faça uma previsão",
+            "Para isso o modelo existe: dar uma resposta para um x que ele nunca viu.",
+            e11_previsao,
+        ),
+        Etapa(
+            "Resumo", "graduation-cap",
+            "Resumo",
+            "O que levar desta aula, as armadilhas mais comuns e o código equivalente em scikit-learn.",
+            e12_resumo,
+        ),
+    ],
+)

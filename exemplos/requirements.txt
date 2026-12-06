@@ -1,0 +1,5 @@
+# Ambiente único para todos os exemplos (crie com: uv venv --python 3.12 .venv)
+reflex>=0.11
+numpy>=2.0
+plotly>=6.0
+-e ./_design_system

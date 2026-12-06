@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ml-didatico"
+version = "1.0.0"
+description = "Design system dos exemplos didáticos de Machine Learning (Reflex + Plotly)"
+requires-python = ">=3.11"
+dependencies = ["reflex>=0.11", "numpy>=2.0", "plotly>=6.0"]
+
+[tool.setuptools.packages.find]
+include = ["ml_didatico*"]

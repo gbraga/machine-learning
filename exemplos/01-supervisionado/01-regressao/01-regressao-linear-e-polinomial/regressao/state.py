@@ -1,13 +1,14 @@
-"""Estado da aplicação: navegação, controles e todos os valores calculados."""
+"""Estado do exemplo: controles e valores calculados. Navegação/animação: EstadoAula (ml_didatico)."""
 
 from __future__ import annotations
 
-import asyncio
 from functools import lru_cache
+from typing import ClassVar
 
 import numpy as np
 import plotly.graph_objects as go
 import reflex as rx
+from ml_didatico import EstadoAula, br, sig, sobrescrito
 
 from . import graficos as g
 from .algoritmo import (
@@ -20,23 +21,6 @@ from .algoritmo import (
     minimos_quadrados,
     mse,
 )
-
-ETAPAS: list[tuple[str, str]] = [
-    ("O problema", "rocket"),
-    ("Dados de entrada", "database"),
-    ("Treino × teste", "split"),
-    ("O modelo", "trending-up"),
-    ("Medindo o erro", "ruler"),
-    ("Mínimos quadrados", "calculator"),
-    ("Gradiente descendente", "mountain"),
-    ("Resultado", "trophy"),
-    ("Quando a reta não basta", "circle-alert"),
-    ("Features polinomiais", "sigma"),
-    ("Escolhendo o grau", "sliders-horizontal"),
-    ("Faça uma previsão", "wand-sparkles"),
-    ("Resumo", "graduation-cap"),
-]
-TOTAL = len(ETAPAS)
 
 POLI = DATASETS["combustivel"]  # cenário fixo da parte polinomial
 LIN_PREV = DATASETS["imoveis"]  # cenário fixo da previsão linear
@@ -58,52 +42,30 @@ def historico(dataset: str, taxa: str) -> list[dict[str, float]]:
     return gradiente_descendente(d.x_treino, d.y_treino, float(taxa), N_ITER)
 
 
-# --------------------------------------------------------------------------- #
-# Formatação pt-BR
-# --------------------------------------------------------------------------- #
-def br(v: float, casas: int = 2) -> str:
-    if not np.isfinite(v):
-        return "∞"
-    s = f"{v:,.{casas}f}"
-    return s.replace(",", "_").replace(".", ",").replace("_", ".")
-
-
-def sig(v: float, n: int = 4) -> str:
-    """Formata com n algarismos significativos (bom para coeficientes pequenos)."""
-    if v == 0 or not np.isfinite(v):
-        return br(v, 0)
-    casas = max(0, n - 1 - int(np.floor(np.log10(abs(v)))))
-    return br(v, min(casas, 10))
-
-
 def termo(c: float, potencia: int, primeiro: bool) -> str:
     sinal = "−" if c < 0 else "+"
     corpo = sig(abs(c))
-    var = "" if potencia == 0 else ("·x" if potencia == 1 else f"·x{_sobrescrito(potencia)}")
+    var = "" if potencia == 0 else ("·x" if potencia == 1 else f"·x{sobrescrito(potencia)}")
     if primeiro:
         return ("−" if c < 0 else "") + corpo + var
     return f" {sinal} {corpo}{var}"
-
-
-def _sobrescrito(n: int) -> str:
-    return str(n).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
 
 def equacao_poli(coefs: list[float]) -> str:
     return "ŷ = " + "".join(termo(c, i, i == 0) for i, c in enumerate(coefs))
 
 
-class State(rx.State):
-    passo: int = 0
-    sidebar_aberta: bool = True
+class State(EstadoAula, rx.State):
+    """Navegação, sidebar e animação (iteracao, animando, animar…) vêm de EstadoAula."""
+
+    ITER_MAX: ClassVar[int] = N_ITER
+
     dataset: str = "imoveis"
 
     b0: float = 100.0
     b1: float = 2.0
 
     taxa: str = "0.1"
-    iteracao: int = 0
-    animando: bool = False
 
     grau_feat: str = "2"
     grau: int = 1
@@ -112,24 +74,6 @@ class State(rx.State):
     x_poli: float = 80.0
 
     # ------------------------------------------------------------------ eventos
-    @rx.event
-    def ir_para(self, i: int):
-        self.passo = max(0, min(TOTAL - 1, i))
-
-    @rx.event
-    def proxima(self):
-        self.passo = min(TOTAL - 1, self.passo + 1)
-
-    @rx.event
-    def anterior(self):
-        self.passo = max(0, self.passo - 1)
-
-    @rx.event
-    def alternar_sidebar(self):
-        self.sidebar_aberta = not self.sidebar_aberta
-        # o Plotly só se redimensiona com o resize da janela; avisamos após a troca de layout
-        return rx.call_script("setTimeout(() => window.dispatchEvent(new Event('resize')), 60)")
-
     @rx.event
     def set_dataset(self, v: str | list[str]):
         v = v[0] if isinstance(v, list) else v
@@ -157,36 +101,6 @@ class State(rx.State):
         self.taxa = v[0] if isinstance(v, list) else v
 
     @rx.event
-    def set_iteracao(self, v: list[float]):
-        self.iteracao = int(v[0])
-
-    @rx.event
-    def ir_iter_zero(self):
-        self.iteracao = 0
-        self.animando = False
-
-    @rx.event
-    def avancar_iter(self, n: int):
-        self.iteracao = max(0, min(N_ITER, self.iteracao + n))
-
-    @rx.event(background=True)
-    async def animar(self):
-        async with self:
-            if self.animando:
-                self.animando = False
-                return
-            self.animando = True
-            if self.iteracao >= N_ITER:
-                self.iteracao = 0
-        while True:
-            await asyncio.sleep(0.18)
-            async with self:
-                if not self.animando or self.iteracao >= N_ITER:
-                    self.animando = False
-                    return
-                self.iteracao += 1
-
-    @rx.event
     def set_grau_feat(self, v: str | list[str]):
         self.grau_feat = v[0] if isinstance(v, list) else v
 
@@ -206,23 +120,6 @@ class State(rx.State):
     def _mq(self) -> dict[str, float]:
         ds = DATASETS[self.dataset]
         return minimos_quadrados(ds.x_treino, ds.y_treino)
-
-    # ------------------------------------------------------------ navegação
-    @rx.var
-    def progresso(self) -> int:
-        return round(100 * (self.passo + 1) / TOTAL)
-
-    @rx.var
-    def titulo_passo(self) -> str:
-        return ETAPAS[self.passo][0]
-
-    @rx.var
-    def eh_primeiro(self) -> bool:
-        return self.passo == 0
-
-    @rx.var
-    def eh_ultimo(self) -> bool:
-        return self.passo == TOTAL - 1
 
     # ------------------------------------------------------------ dataset
     @rx.var

@@ -16,3 +16,6 @@ node_modules/
 # Credenciais e configurações locais
 .env
 .env.*
+
+# Metadados de pacotes instalados em modo editável
+*.egg-info/

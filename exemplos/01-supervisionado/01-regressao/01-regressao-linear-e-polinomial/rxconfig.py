@@ -1,12 +1,3 @@
-import reflex as rx
-from reflex.plugins.sitemap import SitemapPlugin
+from ml_didatico.config import configuracao
 
-config = rx.Config(
-    app_name="regressao",
-    disable_plugins=[SitemapPlugin],
-    plugins=[
-        rx.plugins.RadixThemesPlugin(
-            theme=rx.theme(appearance="light", accent_color="violet", radius="large"),
-        ),
-    ],
-)
+config = configuracao("regressao")

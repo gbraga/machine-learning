@@ -1,41 +1,34 @@
-"""Fábrica de gráficos Plotly. Cada cor tem um significado fixo em todo o app."""
+"""Gráficos Plotly do exemplo, sobre os helpers e as cores do design system ml_didatico."""
 
 from __future__ import annotations
 
 import numpy as np
 import plotly.graph_objects as go
 
+from ml_didatico.graficos import estilizar, pontos
+from ml_didatico.tokens import COR, PARAMETROS
+
 from .algoritmo import Dataset
 
-# Paleta didática: a mesma cor sempre significa a mesma coisa.
-TREINO = "#2563eb"  # azul: dados com resposta conhecida
-TESTE = "#f59e0b"  # âmbar: dados guardados para avaliar
-MODELO = "#7c3aed"  # violeta: o que o modelo prevê
-RESIDUO = "#ef4444"  # vermelho: erro
-MEDIA = "#10b981"  # verde: ponto médio (x̄, ȳ)
-NEUTRO = "#64748b"
-B0 = "#0891b2"  # ciano: intercepto
-B1 = "#db2777"  # rosa: inclinação
+# Cores semânticas do design system (uma cor = um significado em todos os exemplos)
+TREINO = COR["treino"]
+TESTE = COR["teste"]
+MODELO = COR["modelo"]
+RESIDUO = COR["erro"]
+MEDIA = COR["destaque"]
+NEUTRO = COR["neutro"]
+B0, B1 = PARAMETROS[0], PARAMETROS[1]
 
 
-def _base(fig: go.Figure, ds: Dataset | None = None, altura: int = 420, **kw) -> go.Figure:
-    fig.update_layout(
-        template="plotly_white",
-        height=altura,
-        margin=dict(l=60, r=20, t=40, b=55),
-        font=dict(family="Inter, system-ui, sans-serif", size=13),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-        hoverlabel=dict(font_size=13),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        **kw,
+def _base(fig: go.Figure, ds: Dataset | None = None, altura: int = 420, showlegend: bool = True) -> go.Figure:
+    """Estilo padrão do DS + títulos dos eixos a partir do dataset."""
+    return estilizar(
+        fig,
+        altura=altura,
+        x_titulo=f"{ds.x_nome} ({ds.x_unidade})" if ds else None,
+        y_titulo=f"{ds.y_nome} ({ds.y_unidade})" if ds else None,
+        legenda=showlegend,
     )
-    if ds is not None:
-        fig.update_xaxes(title_text=f"{ds.x_nome} ({ds.x_unidade})")
-        fig.update_yaxes(title_text=f"{ds.y_nome} ({ds.y_unidade})")
-    fig.update_xaxes(gridcolor="#e2e8f0", zeroline=False)
-    fig.update_yaxes(gridcolor="#e2e8f0", zeroline=False)
-    return fig
 
 
 def _faixa_y(ds: Dataset, folga: float = 0.25) -> list[float]:
@@ -50,24 +43,7 @@ def _grade_x(ds: Dataset, extra: float = 0.04, n: int = 300) -> np.ndarray:
     return np.linspace(lo - d, hi + d, n)
 
 
-def _pontos(x, y, nome, cor, simbolo="circle", vazio=False, tamanho=12, texto=None) -> go.Scatter:
-    return go.Scatter(
-        x=x,
-        y=y,
-        mode="markers+text" if texto is not None else "markers",
-        name=nome,
-        text=texto,
-        textposition="top center",
-        textfont=dict(color=cor, size=14),
-        marker=dict(
-            size=tamanho,
-            color="white" if vazio else cor,
-            symbol=simbolo,
-            line=dict(color=cor, width=2.5 if vazio else 1.5),
-            opacity=0.95,
-        ),
-        hovertemplate="x = %{x}<br>y = %{y}<extra>" + nome + "</extra>",
-    )
+_pontos = pontos  # dispersão padrão do design system
 
 
 def _segmentos(x, y0, y1) -> tuple[list, list]:

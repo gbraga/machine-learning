@@ -6,11 +6,12 @@ de história** (autores, artigos originais e Wikipédia).
 
 ## Como rodar
 
+Na pasta `exemplos/` (ambiente compartilhado com o design system):
+
 ```bash
-cd exemplos/01-supervisionado/01-regressao/01-regressao-linear-e-polinomial
-uv venv --python 3.12 .venv            # ou: python3.12 -m venv .venv
-uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/reflex run                    # abre em http://localhost:3000
+uv venv --python 3.12 .venv                                   # só na primeira vez
+uv pip install --python .venv/bin/python -r requirements.txt  # só na primeira vez
+./rodar.sh 01-supervisionado/01-regressao/01-regressao-linear-e-polinomial   # http://localhost:3000
 ```
 
 Na primeira execução o Reflex baixa as dependências do frontend, o que leva um ou dois minutos.
@@ -35,20 +36,19 @@ Na primeira execução o Reflex baixa as dependências do frontend, o que leva u
 
 ## Estrutura do código
 
+Layout, navegação, sidebar, cores e componentes vêm do design system
+[`ml_didatico`](../../../_design_system/README.md). Este exemplo só descreve a aula:
+
 ```
 regressao/
 ├── algoritmo.py   # matemática pura (NumPy): dados, mínimos quadrados, gradiente, polinômio
-├── graficos.py    # gráficos Plotly; cada cor tem um significado fixo
-├── historia.py    # linha do tempo da barra lateral (autores e links)
-├── state.py       # estado do Reflex: navegação, controles e valores calculados
-├── componentes.py # blocos visuais: cards, quadro de fórmulas, tabelas, sidebar
-├── etapas.py      # o conteúdo de cada etapa
-└── regressao.py   # monta o layout e registra a página
+├── graficos.py    # figuras Plotly sobre os helpers e as cores do design system
+├── historia.py    # linha do tempo da barra lateral (autores e links verificados)
+├── state.py       # State(EstadoAula): controles e valores calculados
+├── conteudo.py    # as 13 etapas + AULA (títulos, ícones, trilha)
+└── regressao.py   # app = criar_app(AULA, State)
 ```
 
 A matemática foi implementada sem scikit-learn, para que cada número na tela venha de uma
 linha de código legível em `algoritmo.py`. Os dados são sintéticos e gerados com semente fixa,
 então os resultados são sempre os mesmos.
-
-**Código de cores:** 🔵 treino · 🟠 teste · 🟣 modelo · 🔴 erro · 🟢 ponto médio ·
-ciano = β₀ · rosa = β₁.
