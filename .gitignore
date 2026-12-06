@@ -1,0 +1,18 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Caches Python
+__pycache__/
+*.pyc
+
+# Artefatos do Reflex (frontend gerado e estado local)
+.web/
+.states/
+reflex.lock/
+node_modules/
+
+# Credenciais e configurações locais
+.env
+.env.*
