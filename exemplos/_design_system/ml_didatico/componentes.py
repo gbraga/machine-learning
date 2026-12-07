@@ -177,12 +177,19 @@ def legendas(*itens: tuple) -> rx.Component:
     return rx.hstack(*[legenda_cor(*i) for i in itens], spacing="5", wrap="wrap")
 
 
+def caixa_alta(texto: str) -> str:
+    """Maiúsculas preservando letras gregas minúsculas (β₀ não pode virar Β₀, que parece "B₀").
+
+    Por isso os rótulos são convertidos aqui, e não com CSS text-transform: uppercase.
+    """
+    return "".join(c if "\u03b1" <= c <= "\u03c9" else c.upper() for c in texto)
+
+
 def metrica(rotulo: str, valor, cor: str = PRIMARIA, ajuda: str | None = None, sufixo=None,
             tamanho: str = "7") -> rx.Component:
     """Número em destaque com rótulo. Borda superior na cor semântica."""
     return rx.box(
-        rx.text(rotulo, size="1", weight="bold", color=TEXTO_SUAVE, text_transform="uppercase",
-                letter_spacing="0.06em"),
+        rx.text(caixa_alta(rotulo), size="1", weight="bold", color=TEXTO_SUAVE, letter_spacing="0.06em"),
         rx.hstack(
             rx.text(valor, size=tamanho, weight="bold", color=cor, font_family=MONO),
             *([rx.text(sufixo, size="2", color=TEXTO_SUAVE)] if sufixo is not None else []),
@@ -208,7 +215,7 @@ def destaque_resultado(rotulo: str, valor, unidade: str | None = None, cor: str 
     """Resultado grande centralizado (ex.: 'PREVISÃO 548,4 R$ mil')."""
     return rx.center(
         rx.vstack(
-            rx.text(rotulo.upper(), size="1", weight="bold", color=TEXTO_SUAVE, letter_spacing="0.1em"),
+            rx.text(caixa_alta(rotulo), size="1", weight="bold", color=TEXTO_SUAVE, letter_spacing="0.1em"),
             rx.hstack(
                 rx.text(valor, size="8", weight="bold", color=cor, font_family=MONO),
                 *([rx.text(unidade, size="3", color=TEXTO_SUAVE)] if unidade else []),
@@ -452,7 +459,7 @@ def cartao_codigo(codigo: str, titulo: str = "O mesmo, em scikit-learn", linguag
 
 
 __all__ = [
-    "aviso", "banner_cenario", "caixa_fluxo", "card", "card_grafico", "cartao_codigo", "cartao_resumo",
+    "aviso", "banner_cenario", "caixa_alta", "caixa_fluxo", "card", "card_grafico", "cartao_codigo", "cartao_resumo",
     "chip", "destaque_resultado", "diagnostico", "fluxo", "formula", "grade", "grafico", "legenda_cor",
     "legendas", "md", "metrica", "passo_calculo", "player_iteracoes", "ponto_chave", "seletor",
     "slider_param", "slider_rotulado", "tabela", "texto_colorido", "titulo_secao",

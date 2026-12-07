@@ -63,6 +63,10 @@ em sliders).
 
 - `PARAMETROS` (+ `PARAMETROS_RADIX`): ciano, rosa, âmbar e verde, para β₀, β₁, β₂, β₃ (ou w, b, θ…), na ordem.
 - `CATEGORIAS`: 8 cores para classes, clusters e ações. Use na ordem.
+- **Em classificação, a cor é a classe e a forma é o papel:** `CATEGORIAS[0]` = classe 0,
+  `CATEGORIAS[1]` = classe 1; ● treino, ◇ vazado = teste; anel `COR["erro"]` = erro de classificação;
+  fronteira de decisão em `COR["modelo"]`. Referência: `graficos.py` da
+  [Regressão Logística](../01-supervisionado/02-classificacao/01-regressao-logistica) (`fig_mapa`).
 - `ESCALA_SEQUENCIAL` / `ESCALA_DIVERGENTE`: escalas Plotly para heatmaps e superfícies.
 
 ### Quadro-negro (fórmulas): `QUADRO`
@@ -120,7 +124,7 @@ Todos aceitam Vars do Reflex nos valores dinâmicos.
 
 | Componente | Uso |
 |---|---|
-| `metrica(rotulo, valor, cor, ajuda=None, sufixo=None)` | Número grande com borda na cor semântica. |
+| `metrica(rotulo, valor, cor, ajuda=None, sufixo=None)` | Número grande com borda na cor semântica. O rótulo vira caixa alta com `caixa_alta()`, que preserva letras gregas (β₀ continua β₀). |
 | `destaque_resultado(rotulo, valor, unidade, cor)` | Resultado central grande (previsão). |
 | `diagnostico(rotulo, texto, cor_radix)` | Selo + explicação (Underfitting / Bom ajuste / Overfitting). |
 | `chip(texto, cor_radix, icone)` | Etiqueta. |

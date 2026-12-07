@@ -33,7 +33,9 @@ exemplos/
 ├── 01-supervisionado/
 │   ├── 01-regressao/
 │   │   └── 01-regressao-linear-e-polinomial/   ✅ pronto
-│   ├── 02-classificacao/                       (Regressão Logística, Naive Bayes)
+│   ├── 02-classificacao/
+│   │   ├── 01-regressao-logistica/             ✅ pronto
+│   │   └── (Naive Bayes)
 │   └── 03-regressao-e-classificacao/           (Árvores/Random Forest, Gradient Boosting, SVM, KNN)
 ├── 02-nao-supervisionado/
 │   ├── 01-clusterizacao/                       (K-Means, Hierárquica, DBSCAN)

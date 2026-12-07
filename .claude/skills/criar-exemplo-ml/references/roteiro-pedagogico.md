@@ -49,7 +49,7 @@ Ofereça dois cenários quando ajudar o contraste (um em que o algoritmo brilha 
 | Família | Visual central | Interação |
 |---|---|---|
 | Regressão | pontos + curva, resíduos, curva treino × teste | parâmetros, grau, regularização λ |
-| Classificação | fronteira de decisão (heatmap `CATEGORIAS`) + pontos por classe; matriz de confusão | limiar, k, profundidade |
+| Classificação | mapa de probabilidade + fronteira (`go.Contour` com `coloring="none"`) + pontos por classe; matriz de confusão (componente local da Regressão Logística: suba-o para o DS na 2ª aula que usar) | limiar, k, profundidade |
 | Árvores/ensembles | árvore desenhada + partições retangulares no plano | profundidade, nº de árvores |
 | Clusterização | pontos coloridos por cluster, centróides `x` verdes, `ligacoes` ponto→centróide | k, iteração (animação) |
 | Redução de dimensionalidade | nuvem original × projetada, variância explicada | nº de componentes |

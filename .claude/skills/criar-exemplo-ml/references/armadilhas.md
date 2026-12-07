@@ -22,5 +22,8 @@ comece por aqui.
 | `rx.cond(python_bool, …)` estranho | Condição Python, não Var | Use `if` comum do Python ao montar o componente. |
 | Teste Playwright clica no lugar errado | Texto repetido (trilha × sidebar × título) | Use `get_by_role("radio"/"button", name=…)` ou `.last`/`.first`. |
 | Script de teste chamado `inspect.py` quebra o `asyncio` | Sombreia o módulo da biblioteca padrão | Nunca nomeie scripts com nomes de módulos padrão. |
+| Rótulo "β₀" aparece como "B₀" | `text-transform: uppercase` transforma β em Β (beta maiúsculo) | Use `caixa_alta(texto)` do DS (o `metrica` já usa); nunca `text_transform="uppercase"` em texto com letras gregas. |
+| No Playwright, as setas ← → param de trocar de etapa | O foco ficou num slider (o DS ignora as setas ali, de propósito) | `await pg.evaluate("document.activeElement?.blur()")` antes de navegar pelo teclado. |
+| Mudança no DS não aparece mesmo com o `rodar.sh` | O `.web` compilado ficou com a versão antiga | Pare o servidor (`lsof -t -i :PORTA \| xargs kill`) e rode de novo; confira o texto no `.web/app/routes/_index.jsx`. |
 | `RankWarning` do NumPy poluindo o terminal | Ajuste polinomial mal condicionado (proposital) | `warnings.filterwarnings("ignore", category=np.exceptions.RankWarning)`. |
 | Aviso "Event handler … blocked the event loop" no log | Muitas vars calculadas com figuras no carregamento | Aceitável (~0,6 s). Se crescer, cacheie com `lru_cache` por argumentos. |

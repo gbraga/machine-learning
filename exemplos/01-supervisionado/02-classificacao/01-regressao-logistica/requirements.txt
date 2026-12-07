@@ -1,0 +1,4 @@
+# Este exemplo usa o ambiente compartilhado de exemplos/ (com o design system).
+# Na pasta exemplos/:  uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+
+reflex==0.11.0
